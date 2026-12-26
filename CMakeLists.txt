@@ -2,14 +2,16 @@ cmake_minimum_required(VERSION 3.20)
 set(ADDON_NAME tcxSyphon)
 
 # -----------------------------------------------------------------------------
-# Syphon is macOS-only. On other platforms expose a header-only stub so user
-# projects that list tcxSyphon still configure (the API becomes a no-op there).
+# Syphon is macOS-only. On other platforms build a stub library (no-op
+# definitions in src/tcxSyphonStub.cpp) so user projects that list tcxSyphon
+# still configure and link (the API becomes a no-op there).
 # -----------------------------------------------------------------------------
 if(NOT APPLE)
-    add_library(${ADDON_NAME} INTERFACE)
-    target_include_directories(${ADDON_NAME} INTERFACE ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    add_library(${ADDON_NAME} STATIC ${CMAKE_CURRENT_SOURCE_DIR}/src/tcxSyphonStub.cpp)
+    target_include_directories(${ADDON_NAME} PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
+    target_link_libraries(${ADDON_NAME} PUBLIC TrussC)
     add_library(tc::${ADDON_NAME} ALIAS ${ADDON_NAME})
-    message(STATUS "[tcxSyphon] Non-macOS platform: building header-only stub")
+    message(STATUS "[tcxSyphon] Non-macOS platform: building no-op stub")
     return()
 endif()
 
